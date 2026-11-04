@@ -1,0 +1,319 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOP 工作流画布</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto 1fr;background:#171918;color:#ecedea;font:14px system-ui}header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#222623;border-bottom:1px solid #3b423d}strong{font-size:16px}select,input,button{font:inherit;color:inherit;background:#303631;border:1px solid #4b544d;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{background:#455047}.workspace{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px}#view{position:relative;overflow:hidden;background:#181c19 radial-gradient(#424b43 1px,transparent 1px) 0 0/22px 22px;touch-action:none;cursor:grab}#view:active{cursor:grabbing}#world{position:absolute;transform-origin:0 0}svg{position:absolute;overflow:visible;pointer-events:none}.node{position:absolute;width:230px;border-radius:11px;background:#292f2b;border:1px solid #4b574e;box-shadow:0 7px 20px #0005;cursor:default}.node:focus-visible,.node.selected{outline:2px solid #a9c9b0}.node.dim{opacity:.25}.node h2{margin:0;padding:9px 11px;font-size:14px;background:#35463b;border-radius:10px 10px 0 0;cursor:move}.node small{float:right;color:#c3d0c5;font-weight:normal}.obj{margin:8px 11px;color:#c8d0c8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.port{position:relative;height:19px;padding:0 10px;font-size:11px;color:#c3cbc4;overflow:visible;white-space:nowrap}.port span{display:block;overflow:hidden;text-overflow:ellipsis}.port.out{text-align:right}.port:before{content:'';position:absolute;top:4px;width:8px;height:8px;border-radius:50%;background:var(--color);left:-5px}.port.out:before{left:auto;right:-5px}.bad{color:#f0bd83}aside{overflow:auto;padding:15px;background:#222623;border-left:1px solid #3b423d}aside h2{font-size:16px;margin-top:0}aside p{overflow-wrap:anywhere}#hint{position:absolute;left:12px;bottom:12px;background:#222623e8;padding:7px;border-radius:7px;pointer-events:none;color:#c4cec5}#stats{color:#b7c1b8}@media(max-width:760px){.workspace{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 125px}aside{border-top:1px solid #3b423d}header{padding:8px}}
+</style>
+<header><strong>SOP 工作流</strong><select id="flow" aria-label="选择 SOP"></select><input id="search" placeholder="搜索动作、对象或 Unit" aria-label="搜索节点"><label>载入 JSON <input id="upload" type="file" accept=".json,application/json"></label><button id="fit">适配画布</button><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><label><input id="order" type="checkbox"> 显示执行顺序</label><span id="stats"></span></header>
+<div class="workspace"><div id="view"><div id="world"><svg id="wires"></svg><div id="nodes"></div></div><div id="hint">拖动画布平移 · 滚轮缩放 · 拖动节点标题调整位置</div></div><aside id="detail" aria-live="polite"></aside></div>
+<script>
+let model={
+  "nodeLibrary": {
+    "homogenize_powder@1": {
+      "action": "homogenize_powder",
+      "unitNo": 249,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.homogenized_powder@1",
+          "label": "sample.homogenized_powder@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.ground@1",
+          "label": "sample.ground@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "dry_sample@1": {
+      "action": "dry_sample",
+      "unitNo": 247,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.dry@1",
+          "label": "sample.dry@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.wet@1",
+          "label": "sample.wet@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "collect_sample@1": {
+      "action": "collect_sample",
+      "unitNo": 246,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.wet@1",
+          "label": "sample.wet@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "culture.fermenting@1",
+          "label": "culture.fermenting@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "measure_total_nitrogen@1": {
+      "action": "measure_total_nitrogen",
+      "unitNo": 250,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "record.total_nitrogen@1",
+          "label": "record.total_nitrogen@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.homogenized_powder@1",
+          "label": "sample.homogenized_powder@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "grind_sample@1": {
+      "action": "grind_sample",
+      "unitNo": 248,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.ground@1",
+          "label": "sample.ground@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.dry@1",
+          "label": "sample.dry@1"
+        }
+      ],
+      "object": "示例样品"
+    }
+  },
+  "workflows": [
+    {
+      "id": "DEMO",
+      "nodes": [
+        {
+          "id": "n1",
+          "definition": "collect_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n2",
+          "definition": "dry_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": true,
+          "issues": []
+        },
+        {
+          "id": "n3",
+          "definition": "grind_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n4",
+          "definition": "homogenize_powder@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n5",
+          "definition": "measure_total_nitrogen@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        }
+      ],
+      "version": "v1.0",
+      "edges": [
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n1"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n2"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n2"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n3"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n3"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n4"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n4"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n5"
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": "0.1"
+};
+const $=id=>document.getElementById(id);
+const view=$('view'),world=$('world'),wires=$('wires'),nodes=$('nodes'),flow=$('flow');
+const palette=['#a4ceae','#dec090','#9fc5d9','#c1b4db','#d6a6a0'];
+const color=type=>palette[[...type].reduce((h,c)=>(h+c.charCodeAt(0))%palette.length,0)];
+const pos=new Map(), cards=new Map();
+let current, selected, pan={x:30,y:30,z:1}, drag;
+function fill(){flow.replaceChildren();for(const w of model.workflows)flow.add(new Option(w.id+' '+w.version,w.id));} fill();
+function transform(){world.style.transform='translate('+pan.x+'px,'+pan.y+'px) scale('+pan.z+')'}
+function fit(){
+ const width=Math.max(...[...pos.values()].map(p=>p.x+230))+30;
+ const height=Math.max(...[...pos.values()].map(p=>p.y+p.h))+30;
+ pan={x:20,y:20,z:Math.min(1,(view.clientWidth-40)/width,(view.clientHeight-40)/height)};
+ pan.z=Math.max(.08,pan.z);transform();
+}
+function zoom(f,x=view.clientWidth/2,y=view.clientHeight/2){
+ const z=Math.max(.08,Math.min(2,pan.z*f)),r=z/pan.z;
+ pan={x:x-(x-pan.x)*r,y:y-(y-pan.y)*r,z};transform();
+}
+function line(e){
+ const data=e.kind==='data',a=pos.get(e.from.nodeID),b=pos.get(e.to.nodeID);
+ const out=a.definition.outputs.findIndex(p=>p.id===e.from.port),input=b.definition.inputs.findIndex(p=>p.id===e.to.port);
+ const x=a.x+230,y=a.y+(data?cards.get(e.from.nodeID).querySelectorAll('.port.out')[out].offsetTop+8:32),xx=b.x,yy=b.y+(data?cards.get(e.to.nodeID).querySelectorAll('.port.in')[input].offsetTop+8:32);
+ const curve=Math.max(45,Math.abs(xx-x)*.45);
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d','M '+x+' '+y+' C '+(x+curve)+' '+y+' '+(xx-curve)+' '+yy+' '+xx+' '+yy);
+ path.setAttribute('fill','none');path.setAttribute('stroke',data?color(a.definition.outputs[out].type):'#718075');
+ path.setAttribute('stroke-width',data?2:1);if(!data)path.setAttribute('stroke-dasharray','5 6');
+ path.setAttribute('opacity',selected && e.from.nodeID!==selected && e.to.nodeID!==selected?'.15':'.8');wires.append(path);
+}
+function wire(){wires.replaceChildren();for(const e of current.edges)if(e.kind==='data'||$('order').checked)line(e)}
+function text(parent,tag,value,className){const e=document.createElement(tag);e.textContent=value;if(className)e.className=className;parent.append(e);return e}
+function inspect(n){
+ selected=n.id;for(const [id,card] of cards)card.classList.toggle('selected',id===n.id);
+ const d=pos.get(n.id).definition, panel=$('detail');panel.replaceChildren();
+ text(panel,'h2',d.action+' · Unit '+d.unitNo);text(panel,'p',d.object);
+ text(panel,'p','人工 '+n.timing.labor_min+' 分钟 · 设备 '+n.timing.equipment_min+' 分钟'+(n.overnightAfter?' · 可过夜':''));
+ for(const [label,ports] of [['输入',d.inputs],['输出',d.outputs]]){
+  text(panel,'h3',label);
+  if(!ports.length)text(panel,'p','暂无已定义端口');
+  for(const p of ports)text(panel,'p',p.label+' · '+p.type);
+ }
+ for(const issue of n.issues)text(panel,'p',issue,'bad');
+ wire();
+}
+function draw(){
+ current=model.workflows.find(w=>w.id===flow.value);pos.clear();cards.clear();nodes.replaceChildren();selected=null;
+ $('detail').textContent='选择一个节点，查看端口、占用时长和待核对项。';
+ $('stats').textContent=current.nodes.length+' 节点 · '+current.edges.filter(e=>e.kind==='data').length+' 条交接';
+ let y=0,rowHeight=0;
+ current.nodes.forEach((n,i)=>{
+  const d=model.nodeLibrary[n.definition], x=(i%6)*310;
+  if(i&&i%6===0){y+=rowHeight+80;rowHeight=0}
+  const card=text(nodes,'article','','node');card.tabIndex=0;card.style.left=x+'px';card.style.top=y+'px';cards.set(n.id,card);
+  const title=text(card,'h2',d.action);text(title,'small','#'+d.unitNo);
+  text(card,'div',d.object,'obj').title=d.object;
+  for(const [side,ports] of [['in',d.inputs],['out',d.outputs]])for(const p of ports){
+   const item=text(card,'div','','port '+side);text(item,'span',p.label);item.title=p.label+' · '+p.type;item.style.setProperty('--color',color(p.type));
+  }
+  if(n.issues.length)text(card,'div','待核对','port bad').style.setProperty('--color','#e5aa72');
+  if(n.overnightAfter)text(card,'div','可过夜','port').style.setProperty('--color','#a4ceae');
+  pos.set(n.id,{x,y,h:card.offsetHeight,definition:d});rowHeight=Math.max(rowHeight,card.offsetHeight);
+  card.addEventListener('click',()=>inspect(n));card.addEventListener('keydown',e=>{if(e.key==='Enter')inspect(n)});
+  title.addEventListener('pointerdown',e=>{e.stopPropagation();inspect(n);begin(e,n.id)});
+ });
+ wire();fit();search();
+}
+function begin(e,id){
+ if(e.button!==0)return;
+ const p=id?pos.get(id):pan;drag={id,x:e.clientX,y:e.clientY,startX:p.x,startY:p.y};view.setPointerCapture(e.pointerId);
+}
+view.addEventListener('pointerdown',e=>{if(!e.target.closest('.node'))begin(e,null)});
+view.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const p=drag.id?pos.get(drag.id):pan, scale=drag.id?pan.z:1;
+ p.x=drag.startX+(e.clientX-drag.x)/scale;p.y=drag.startY+(e.clientY-drag.y)/scale;
+ if(drag.id){const card=cards.get(drag.id);card.style.left=p.x+'px';card.style.top=p.y+'px';wire()}else transform();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,()=>{drag=null});
+view.addEventListener('wheel',e=>{e.preventDefault();const b=view.getBoundingClientRect();zoom(e.deltaY<0?1.13:1/1.13,e.clientX-b.left,e.clientY-b.top)},{passive:false});
+function search(){
+ const query=$('search').value.trim().toLowerCase();
+ for(const [id,card] of cards)card.classList.toggle('dim',!!query&&!card.textContent.toLowerCase().includes(query));
+}
+$('search').addEventListener('input',search);
+$('fit').onclick=fit;$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);$('order').onchange=wire;flow.onchange=draw;
+draw();
+$('upload').onchange=async()=>{
+ try {
+  const next=JSON.parse(await $('upload').files[0].text());
+  if(!next.nodeLibrary || !next.workflows?.length)throw Error('缺少节点库或工作流');
+  for(const w of next.workflows){
+   const defs=new Map(w.nodes.map(n=>[n.id,next.nodeLibrary[n.definition]]));
+   if(!w.nodes.length||[...defs.values()].some(d=>!d))throw Error('节点定义缺失');
+   for(const e of w.edges){
+    const a=defs.get(e.from.nodeID),b=defs.get(e.to.nodeID);
+    if(!a||!b)throw Error('连线引用了不存在的节点');
+    if(e.kind==='data'){
+     const out=a.outputs.find(p=>p.id===e.from.port),input=b.inputs.find(p=>p.id===e.to.port);
+     if(!out||!input||out.type!==input.type)throw Error('端口不存在或类型不匹配');
+    }
+   }
+  }
+  model=next;fill();draw();
+ }catch(error){$('detail').textContent='无法载入工作流 · '+error.message}
+};</script></html>
+
+
+

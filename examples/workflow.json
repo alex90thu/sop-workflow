@@ -1,0 +1,204 @@
+{
+  "nodeLibrary": {
+    "homogenize_powder@1": {
+      "action": "homogenize_powder",
+      "unitNo": 249,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.homogenized_powder@1",
+          "label": "sample.homogenized_powder@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.ground@1",
+          "label": "sample.ground@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "dry_sample@1": {
+      "action": "dry_sample",
+      "unitNo": 247,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.dry@1",
+          "label": "sample.dry@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.wet@1",
+          "label": "sample.wet@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "collect_sample@1": {
+      "action": "collect_sample",
+      "unitNo": 246,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.wet@1",
+          "label": "sample.wet@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "culture.fermenting@1",
+          "label": "culture.fermenting@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "measure_total_nitrogen@1": {
+      "action": "measure_total_nitrogen",
+      "unitNo": 250,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "record.total_nitrogen@1",
+          "label": "record.total_nitrogen@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.homogenized_powder@1",
+          "label": "sample.homogenized_powder@1"
+        }
+      ],
+      "object": "示例样品"
+    },
+    "grind_sample@1": {
+      "action": "grind_sample",
+      "unitNo": 248,
+      "outputs": [
+        {
+          "id": "result",
+          "type": "sample.ground@1",
+          "label": "sample.ground@1"
+        }
+      ],
+      "inputs": [
+        {
+          "id": "sample",
+          "type": "sample.dry@1",
+          "label": "sample.dry@1"
+        }
+      ],
+      "object": "示例样品"
+    }
+  },
+  "workflows": [
+    {
+      "id": "DEMO",
+      "nodes": [
+        {
+          "id": "n1",
+          "definition": "collect_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n2",
+          "definition": "dry_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": true,
+          "issues": []
+        },
+        {
+          "id": "n3",
+          "definition": "grind_sample@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n4",
+          "definition": "homogenize_powder@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        },
+        {
+          "id": "n5",
+          "definition": "measure_total_nitrogen@1",
+          "timing": {
+            "equipment_min": 10,
+            "labor_min": 10
+          },
+          "overnightAfter": false,
+          "issues": []
+        }
+      ],
+      "version": "v1.0",
+      "edges": [
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n1"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n2"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n2"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n3"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n3"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n4"
+          }
+        },
+        {
+          "from": {
+            "port": "result",
+            "nodeID": "n4"
+          },
+          "kind": "data",
+          "to": {
+            "port": "sample",
+            "nodeID": "n5"
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": "0.1"
+}
