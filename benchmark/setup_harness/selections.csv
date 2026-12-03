@@ -1,0 +1,16 @@
+endpoint,shift,options,selected_id,pattern,input_tokens,completion_tokens
+deepseek-chat,1,8,5,BC,2643,7
+deepseek-chat,2,4,8,AA,2788,7
+deepseek-chat,3,3,1,HHH,2915,7
+deepseek-chat,4,3,23,TTTHH,3045,7
+deepseek-chat,5,1,21,TTAC,3134,7
+deepseek-reasoner,1,8,5,BC,2722,4844
+deepseek-reasoner,2,4,8,AA,2866,4438
+deepseek-reasoner,3,3,2,CHH,2992,152
+deepseek-reasoner,4,2,17,TTCH,3100,148
+deepseek-reasoner,5,1,14,TAC,3188,19
+qwen3.8-27b,1,8,8,AA,2938,7
+qwen3.8-27b,2,7,5,BC,3176,7
+qwen3.8-27b,3,3,2,CHH,3325,7
+qwen3.8-27b,4,2,17,TTCH,3455,8
+qwen3.8-27b,5,1,14,TAC,3561,8

@@ -21,3 +21,5 @@
 
 [HTML 幻灯片](presentation/index.html)包含交互甘特图、物料交接工单、节点画布及内嵌的 D1 打印样张。下载后在浏览器中打开。此演示含已验收的项目案例，不连接采集服务。
 
+
+[可离线复现的单员工排班 harness、三种模型与 Figure 4](benchmark/setup_harness/README.md)

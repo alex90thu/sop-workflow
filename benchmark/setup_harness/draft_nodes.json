@@ -1,0 +1,10 @@
+{
+  "status": "draft_pending_worker_review",
+  "source": ["Verify the label against the order.", "Pack the item in the labeled box."],
+  "nodes": [
+    {"id": "n1", "source_sentence": 1, "object": "label", "action": "verify", "inputs": {"label": "Label", "order": "Order"}, "outputs": {"verified_label": "VerifiedLabel"}, "elapsed_min": null, "labor_min": null, "overnight_after": null},
+    {"id": "n2", "source_sentence": 2, "object": "item", "action": "pack", "inputs": {"item": "Item", "box": "Box", "verified_label": "VerifiedLabel"}, "outputs": {"packed_item": "PackedItem"}, "elapsed_min": null, "labor_min": null, "overnight_after": null}
+  ],
+  "edges": [{"from": "n1.verified_label", "to": "n2.verified_label"}],
+  "review_questions": ["Does the first sentence identify the label on this specific box?"]
+}
