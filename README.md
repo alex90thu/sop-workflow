@@ -1,4 +1,6 @@
-# SOP Workflow
+# SATO
+
+[Paper reproduction, semantic splitting example, figure data and provenance](paper/README.md)
 
 从成品 SOP 到每日工单的原型。工作流以带类型端口的节点 JSON 表达，画布参考 [ComfyUI 前端](https://github.com/Comfy-Org/ComfyUI_frontend) 的节点和连线组织方式。
 

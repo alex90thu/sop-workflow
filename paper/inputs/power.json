@@ -1,0 +1,121 @@
+[
+  {
+    "instrument": "Dumas nitrogen analyzer",
+    "inventory_row": 2,
+    "components_kw": [
+      1.6
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Autoclave",
+    "inventory_row": 3,
+    "components_kw": [
+      2
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Vacuum drying oven",
+    "inventory_row": 4,
+    "components_kw": [
+      1.4
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Temperature and humidity chamber",
+    "inventory_row": 5,
+    "components_kw": [
+      2.2
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Four-door refrigerator",
+    "inventory_row": 6,
+    "components_kw": [],
+    "daily_kwh": 5.43
+  },
+  {
+    "instrument": "Six-door refrigerator",
+    "inventory_row": 7,
+    "components_kw": [
+      0.472
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "1 L glass fermenter",
+    "inventory_row": 8,
+    "components_kw": [
+      6
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Clean bench",
+    "inventory_row": 9,
+    "components_kw": [
+      0.5
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Forced-air drying oven",
+    "inventory_row": 10,
+    "components_kw": [
+      2.2
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Analytical balance",
+    "inventory_row": 11,
+    "components_kw": [
+      0.02
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Precision balance",
+    "inventory_row": 12,
+    "components_kw": [
+      0.02
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Shaking incubator",
+    "inventory_row": 13,
+    "components_kw": [
+      2.2
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Ultra-low-temperature freezer",
+    "inventory_row": 14,
+    "components_kw": [
+      1.2
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Vacuum pump",
+    "inventory_row": 15,
+    "components_kw": [
+      0.37
+    ],
+    "daily_kwh": 0
+  },
+  {
+    "instrument": "Heated blender",
+    "inventory_row": 16,
+    "components_kw": [
+      0.9,
+      0.5
+    ],
+    "daily_kwh": 0
+  }
+]

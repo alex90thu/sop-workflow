@@ -47,7 +47,7 @@ with TemporaryDirectory(dir=d) as tmp:
     p = Path(tmp) / 'b'
     for ext in ['svg', 'pdf', 'png']:
         fig.savefig(p.with_suffix('.' + ext), dpi=240)
-    a = here / 'lineage'
+    a = Path(os.environ.get('SATO_LINEAGE', here / 'lineage'))
     pages = [PdfReader(t.with_suffix('.pdf')).pages[0] for t in (a, p)]
     w, h = map(float, [pages[0].mediabox.width, pages[0].mediabox.height])
     bh = float(pages[1].mediabox.height)

@@ -1,0 +1,16 @@
+{
+  "setup_work_orders.csv": "7f806e7c69164825abf79592b92c71cd03399ed3f2f66e0400b0fd867ce2ee7e",
+  "collection_clocks.csv": "6d19498395ac37673aadf7025ee04336b61ba19173b9514f02214b2238eb26d1",
+  "base02_once/segments.csv": "6ea5eda7777e8d56d4b287382e27afef8d9ff578f8beb27cad3b0005e0fef4fa",
+  "merge_trial/work_orders.csv": "b06791445dd8d9550c02d82b030f5c8dad62c227d47e32522a3e799fcfc8bafa",
+  "merge_trial/comparison.csv": "b2b168d61203c32662e283c48dcfaffcb2b146293fcadc0ecb71bcee00815b44",
+  "merge_trial/collection_clocks.csv": "df8907bc508b2c1de5ab8ab84be3b75a36721a3a3b3154e9972dcfad535ef0d7",
+  "electricity.csv": "b623f2b22d5918a0eeb22d710f63f657c43a01b70d70bab395ca5a3d8fdc3387",
+  "daily_labor.csv": "64984dd3c4f163f2668c348da9f6241308751a258118d8c5f3b0021d05842b3b",
+  "deepseek-chat-nodes.csv": "798fdea50f70438f9a0db7ca516031bab2e3a335191f71107799d17251ff739f",
+  "deepseek-chat-collections.csv": "22bb2c8e08bc0674e31f46446585fa2397ada955cedd18323620b2499a2a62df",
+  "deepseek-reasoner-nodes.csv": "2dde60b7ccb9fb29ce2be462e53acc1f3709463f6eb50415186498f6a5c96429",
+  "deepseek-reasoner-collections.csv": "880ba526f7027414457cb66bda311a716cf37ff754b70d9ba6e651d1e4ef20b2",
+  "qwen3.8-27b-nodes.csv": "be0d0288660711b70d8b6eab95a1ea4f3a0e6e6f14f0a2c093df2c90d9d2736a",
+  "qwen3.8-27b-collections.csv": "22fb60d25df30b25bcf7e89d7cff198f749010f2c4894ac13673a527e1a1eb12"
+}
