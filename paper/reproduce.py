@@ -38,6 +38,9 @@ colors = ['#49486f', '#8690b8', '#d7bfcf']
 base = ['BASE-01', 'BASE-02', 'BASE-03']
 last = [1008, 6006, 3010]
 allrows = csvrows('benchmark/setup_harness/registry.csv')
+for r in allrows:
+    if int(r['duration_min']) != max(int(r['labor_min']), int(r['equipment_min'])):
+        raise ValueError('Inconsistent reserved duration for unit ' + r['unitID'])
 G = [[r for r in allrows if r['base'] == b and int(r['taskID']) <= t] for b, t in zip(base, last)]
 details = read(P / 'inputs/ports.json')
 port = []
@@ -128,16 +131,27 @@ writecsv('table_s1.csv', loads)
 power = sum((r['kw'] for r in loads))
 cities = ['Beijing', 'Shanghai', 'Guangzhou', 'Shenzhen']
 energy = []
+periods = []
 for city, mode in itertools.product(cities, plans):
     window = int(plans[mode][-1]['end'])
+    minutes_by_rate = Counter()
     charges = Counter()
     kwh = Counter()
     for m in range(window):
         category, price = tariff(city, datetime(2026, 12, 7, 8) + timedelta(minutes=m))
+        minutes_by_rate[category, price] += 1
         charges[category] += power * price / 60
         kwh[category] += power / 60
     energy.append(dict(city=city, plan=mode, window_min=window, kWh=sum(kwh.values()), CNY=sum(charges.values()), **{k + '_kWh': v for k, v in kwh.items()}, **{k + '_CNY': v for k, v in charges.items()}))
+    for (category, price), minutes in sorted(minutes_by_rate.items()):
+        consumption = power * minutes / 60
+        periods.append(dict(city=city, plan=mode, period=category, rate=price, minutes=minutes,
+                            load_kw=power, kWh=consumption, CNY=consumption*price))
+    breakdown = [r for r in periods if r['city']==city and r['plan']==mode]
+    assert sum(r['minutes'] for r in breakdown)==window
+    assert abs(sum(r['CNY'] for r in breakdown)-sum(charges.values()))<1e-6
 writecsv('electricity.csv', energy)
+writecsv('tariff_breakdown.csv', periods)
 fig = plt.figure(figsize=(7.5, 4.1))
 layout = fig.add_gridspec(1, 2, left=0.1, right=0.99, top=0.91, bottom=0.47, wspace=0.25)
 axs = {0: [fig.add_subplot(layout[0, 0]), fig.add_subplot(layout[0, 1])]}

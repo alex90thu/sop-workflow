@@ -30,3 +30,5 @@ The historical A v1.1 comparison contains 173 positions. The later timing export
 
 The input snapshots expose the fields needed for the calculations. Source export checksums are in inputs/source_hashes.json. Original workplace documents, private API responses and worker identities are outside the release. Model feasibility comes from the host search. Figure 4 uses a 9 h maximum per shift and Figure 3 uses 8 h.
 The build compares 14 reconstructed tables with canonical row hashes from the original CSV exports in inputs/result_hashes.json. Electricity values are rounded to five decimal places for this comparison.
+
+[December tariff periods and itemized SATO electricity costs (Tables S2 and S3)](tariff_tables.md). The build writes tariff_breakdown.csv for both plans and verifies each total. The public node registry includes equipment_min. Reproduction verifies the maximum of labor and equipment time for every row.

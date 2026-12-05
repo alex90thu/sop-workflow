@@ -1,7 +1,10 @@
 from decimal import Decimal
 import unittest
 
-from single_worker import schedule
+if __package__:
+    from .single_worker import schedule
+else:
+    from single_worker import schedule
 
 
 class SingleWorkerTests(unittest.TestCase):
